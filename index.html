@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security Sales Workflow Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1e40af;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--gray-900);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--gray-900);
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: var(--gray-600);
+            font-size: 16px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .stat-card .label {
+            font-size: 14px;
+            color: var(--gray-600);
+            margin-bottom: 8px;
+        }
+
+        .stat-card .value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--gray-900);
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 24px;
+        }
+
+        .sidebar {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+
+        .sidebar h2 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--gray-900);
+        }
+
+        .phase-nav {
+            list-style: none;
+        }
+
+        .phase-nav li {
+            margin-bottom: 8px;
+        }
+
+        .phase-nav button {
+            width: 100%;
+            text-align: left;
+            padding: 12px 16px;
+            border: none;
+            background: var(--gray-50);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--gray-700);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .phase-nav button:hover {
+            background: var(--gray-100);
+        }
+
+        .phase-nav button.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .phase-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.1);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .content-area {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .phase-content {
+            display: none;
+        }
+
+        .phase-content.active {
+            display: block;
+        }
+
+        .phase-header {
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid var(--gray-100);
+        }
+
+        .phase-header h2 {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--gray-900);
+            margin-bottom: 8px;
+        }
+
+        .phase-header .description {
+            color: var(--gray-600);
+            line-height: 1.6;
+        }
+
+        .section {
+            margin-bottom: 32px;
+        }
+
+        .section h3 {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--gray-900);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .icon {
+            width: 20px;
+            height: 20px;
+        }
+
+        .search-platforms {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .platform-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 16px;
+            background: var(--gray-50);
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--gray-700);
+        }
+
+        .search-examples {
+            background: var(--gray-50);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .search-examples h4 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--gray-700);
+            margin-bottom: 12px;
+        }
+
+        .search-example {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            background: white;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            font-size: 13px;
+            color: var(--gray-600);
+            font-family: 'Monaco', 'Courier New', monospace;
+        }
+
+        .info-list {
+            list-style: none;
+        }
+
+        .info-list li {
+            padding: 12px;
+            background: var(--gray-50);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: var(--gray-700);
+            display: flex;
+            align-items: start;
+            gap: 12px;
+        }
+
+        .info-list li::before {
+            content: "✓";
+            color: var(--success);
+            font-weight: bold;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            border-radius: 12px;
+            border: 1px solid var(--gray-200);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: var(--gray-50);
+        }
+
+        th {
+            text-align: left;
+            padding: 16px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--gray-700);
+            border-bottom: 2px solid var(--gray-200);
+        }
+
+        td {
+            padding: 16px;
+            border-bottom: 1px solid var(--gray-100);
+            font-size: 14px;
+            color: var(--gray-600);
+        }
+
+        tbody tr:hover {
+            background: var(--gray-50);
+        }
+
+        .workflow-steps {
+            display: grid;
+            gap: 12px;
+        }
+
+        .workflow-step {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px;
+            background: var(--gray-50);
+            border-radius: 12px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .step-number {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            font-weight: 700;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .step-content {
+            flex: 1;
+        }
+
+        .step-title {
+            font-weight: 600;
+            color: var(--gray-900);
+            margin-bottom: 4px;
+        }
+
+        .step-description {
+            font-size: 14px;
+            color: var(--gray-600);
+        }
+
+        .escalation-levels {
+            display: grid;
+            gap: 16px;
+        }
+
+        .level-card {
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid var(--gray-200);
+            transition: all 0.2s;
+        }
+
+        .level-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1);
+        }
+
+        .level-card.level-1 {
+            background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+            border-color: var(--success);
+        }
+
+        .level-card.level-2 {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border-color: var(--warning);
+        }
+
+        .level-card.level-3 {
+            background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+            border-color: var(--danger);
+        }
+
+        .level-label {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .level-card.level-1 .level-label {
+            color: var(--success);
+        }
+
+        .level-card.level-2 .level-label {
+            color: var(--warning);
+        }
+
+        .level-card.level-3 .level-label {
+            color: var(--danger);
+        }
+
+        .level-titles {
+            font-size: 14px;
+            color: var(--gray-700);
+            font-weight: 500;
+        }
+
+        .timer-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 24px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+        }
+
+        .timer-section h3 {
+            color: white;
+            margin-bottom: 16px;
+        }
+
+        .timer-display {
+            font-size: 48px;
+            font-weight: 700;
+            text-align: center;
+            margin: 20px 0;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .timer-controls {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: white;
+            color: var(--primary);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 16px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: white;
+            width: 0%;
+            transition: width 0.3s;
+            border-radius: 4px;
+        }
+
+        .quick-links {
+            background: var(--gray-50);
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 24px;
+        }
+
+        .quick-links h4 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--gray-700);
+            margin-bottom: 12px;
+        }
+
+        .link-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 8px;
+        }
+
+        .quick-link {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 12px;
+            background: white;
+            border-radius: 6px;
+            color: var(--primary);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .quick-link:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateX(4px);
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                position: static;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .search-platforms {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛡️ Security Sales Workflow Tracker</h1>
+            <p>47-Step Master Playbook for California & Texas Markets</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="label">Total Phases</div>
+                <div class="value">9</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Target Industries</div>
+                <div class="value">5</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Daily Workflow Time</div>
+                <div class="value">4.5h</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">Current Phase</div>
+                <div class="value" id="currentPhaseDisplay">1</div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <aside class="sidebar">
+                <h2>Workflow Phases</h2>
+                <ul class="phase-nav">
+                    <li><button onclick="showPhase(1)" class="active"><span class="phase-number">1</span> Discover Developments</button></li>
+                    <li><button onclick="showPhase(2)"><span class="phase-number">2</span> Extract Project Info</button></li>
+                    <li><button onclick="showPhase(3)"><span class="phase-number">3</span> Evaluate Post Author</button></li>
+                    <li><button onclick="showPhase(4)"><span class="phase-number">4</span> Identify Company</button></li>
+                    <li><button onclick="showPhase(5)"><span class="phase-number">5</span> Find Decision-Maker</button></li>
+                    <li><button onclick="showPhase(6)"><span class="phase-number">6</span> Small Business Flow</button></li>
+                    <li><button onclick="showPhase(7)"><span class="phase-number">7</span> Email Verification</button></li>
+                    <li><button onclick="showPhase(8)"><span class="phase-number">8</span> Escalation Path</button></li>
+                    <li><button onclick="showPhase(9)"><span class="phase-number">9</span> Daily Schedule</button></li>
+                </ul>
+            </aside>
+
+            <main class="content-area">
+                <!-- Phase 1 -->
+                <div id="phase1" class="phase-content active">
+                    <div class="phase-header">
+                        <h2>Phase 1: Discover New Developments</h2>
+                        <p class="description">Use keyword searching across multiple platforms to identify new facilities and development projects in your target markets.</p>
+                    </div>
+
+                    <div class="section">
+                        <h3>🔍 Search Platforms</h3>
+                        <div class="search-platforms">
+                            <div class="platform-badge">💼 LinkedIn</div>
+                            <div class="platform-badge">🔎 Google Search</div>
+                            <div class="platform-badge">📰 Google News</div>
+                            <div class="platform-badge">📘 Facebook</div>
+                            <div class="platform-badge">🗺️ Google Maps</div>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <div class="search-examples">
+                            <h4>Keyword Search Examples:</h4>
+                            <div class="search-example">🏢 new apartment complex los angeles</div>
+                            <div class="search-example">🎓 new campus dallas</div>
+                            <div class="search-example">📦 distribution center opening houston</div>
+                            <div class="search-example">🏪 new retail plaza san diego</div>
+                            <div class="search-example">🏗️ construction underway austin</div>
+                            <div class="search-example">🏫 school groundbreaking texas</div>
+                        </div>
+                    </div>
+
+                    <div class="quick-links">
+                        <h4>Quick Access Links:</h4>
+                        <div class="link-grid">
+                            <a href="https://www.linkedin.com/search/results/content/" target="_blank" class="quick-link">→ LinkedIn Search</a>
+                            <a href="https://news.google.com" target="_blank" class="quick-link">→ Google News</a>
+                            <a href="https://www.google.com/maps" target="_blank" class="quick-link">→ Google Maps</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phase 2 -->
+                <div id="phase2" class="phase-content">
+                    <div class="phase-header">
+                        <h2>Phase 2: Extract Project Information</h2>
+                        <p class="description">Systematically capture all essential details about each discovered project for your pipeline.</p>
+                    </div>
+
+                    <div class="section">
+                        <h3>📋 Required Data Points (6 Total)</h3>
+                        <ul class="info-list">
+                            <li><strong>Project Name:</strong> Official name of the development or facility</li>
+                            <li><strong>Location:</strong> Full address or area (city, state, zip)</li>
+                            <li><strong>Industry Type:</strong> Retail / Apartments / Warehouses / Construction / Education</li>
+                            <li><strong>Status:</strong> Planned / Under Construction / Recently Opened</li>
+                            <li><strong>Company Behind Project:</strong> Developer, owner, or management company</li>
+                            <li><strong>Source Link:</strong> URL where you found the information</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Phase 3 -->
+                <div id="phase3" class="phase-content">
+                    <div class="phase-header">
+                        <h2>Phase 3: Evaluate Post Author (Fast Wins)</h2>
+                        <p class="description">Quick wins! If the person posting has a relevant title, target them immediately.</p>
+                    </div>
+
+                    <div class="section">
+                        <h3>🎯 Relevant Job Titles</h3>
+                        <ul class="info-list">
+                            <li>Property Manager</li>
+                            <li>Asset Manager</li>
+                            <li>Community Manager</li>
+                            <li>Facility Manager</li>
+                            <li>Operations Manager</li>
+                            <li>Regional Manager</li>
+                            <li>Project Manager</li>
+                            <li>Superintendent</li>
+                            <li>Facilities Director</li>
+                            <li>Safety Officer</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Phase 4 -->
+                <div id="phase4" class="phase-content">
+                    <div class="phase-header">
+                        <h2>Phase 4: Identify Controlling Company</h2>
+                        <p class="description">Find the property management firm, developer, owner, or contractor responsible for the project.</p>
+                    </div>
+
+                    <div class="section">
+                        <h3>🔍 Google Search Queries</h3>
+                        <div class="search-examples">
+                            <h4>Use these search patterns:</h4>
+                            <div class="search-example">"[project name] property management"</div>
+                            <div class="search-example">"[project name] developer"</div>
+                            <div class="search-example">"[address] property manager"</div>
+                            <div class="search-example">"[apartment name] managed by"</div>
+                            <div class="search-example">"[mall name] management company"</div>
+                            <div class="search-example">"[project name] contractor"</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phase 5 -->
+                <div id="phase5" class="phase-content">
+                    <div class="phase-header">
+                        <h2>Phase 5: Find the Correct Person</h2>
+                        <p class="description">Identify the right decision-maker based on industry and organizational hierarchy.</p>
+                    </div>
+
+                    <div class="section">
+                        <h3>🎯 Decision-Maker Targeting Matrix</h3>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Industry</th>
+                                        <th>Primary Target</th>
+                                        <th>Secondary Target</th>
+                                        <th>Backup Target</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>Retail Plazas</strong></td>
+                                        <td>Property Manager</td>
+                                        <td>Regional Property Manager</td>
+                                        <td>Director of Operations</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Apartments</strong></td>
+                                        <td>Community Manager</td>
+                                        <td>Regional Manager</td>
+                                        <td>VP Operations</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Warehouses</strong></td>
+                                        <td>Facility Manager</td>
+                                        <td>Operations Manager</td>
+                                        <td>General Manager</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Construction</strong></td>
+                                        <td>Superintendent</td>
+                                        <td>Project Manager</td>
+                                        <td>Director of Construction</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Education</strong></td>
+                                        <td>Facilities Director</td>
+                                        <td>Safety Officer</td>
+                                        <td>Principal / VP</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phase 6 -->
+                <div id="phase6" class="phase-content">
+                    <div class="phase-header">
+                        <h2>Phase 6: Small Business Workflow</h2>
+                        <p class="description">Special process for small stores and businesses with limited online presence.</p>
+                    </div>
+
+                    <div class="section">
+                        <h3>🏪 Research Sources</h3>
+                        <ul class="info-list">
+                            <li>Facebook Page (check About section)</li>
+                            <li>Website (Contact page)</li>
+                            <li>Yelp Business Profile</li>
+                            <li>Better Business Bureau (BBB)</li>
+                            <li>State Business Registry (owner name)</li>
+                            <li>Google Business Search</li>
+                        </ul>
+                    </div>
+
+                    <div class="section">
+                        <div class="search-examples">
+                            <h4>Search Query Templates:</h4>
+                            <div class="search-example">"[store name] owner"</div>
+                            <div class="search-example">"[store name] LLC"</div>
+                            <div class="search-example">"[store name] Yelp owner"</div>
+                            <div class="search-example">"[store name] BBB"</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phase 7 -->
+                <div id="phase7" class="phase-content">
+                    <div class="phase-header">
+                        <h2>Phase 7: Email Verification Workflow</h2>
+                        <p class="description">Systematic approach to finding and verifying contact emails.</p>
+                    </div>
+
+                    <div class="section">
+                        <h3>✉️ Verification Steps</h3>
+                        <div class="workflow-steps">
+                            <div class="workflow-step">
+                                <div class="step-number">1</div>
+                                <div class="step-content">
+                                    <div class="step-title">Identify Domain</div>
+                                    <div class="step-description">Find company website domain via Google search</div>
+                                </div>
+                            </div>
+                            <div class="workflow-step">
+                                <div class="step-number">2</div>
+                                <div class="step-content">
+                                    <div class="step-title">Apollo Domain Search</div>
+                                    <div class="step-description">Use Apollo.io to search by company domain</div>
+                                </div>
+                            </div>
+                            <div class="workflow-step">
+                                <div class="step-number">3</div>
+                                <div class="step-content">
+                                    <div class="step-title">Apollo LinkedIn Finder</div>
+                                    <div class="step-description">Input LinkedIn URL to find email address</div>
+                                </div>
+                            </div>
+                            <div class="workflow-step">
+                                <div class="step-number">4</div>
+                                <div class="step-content">
+                                    <div class="step-title">DropContact / Clearbit</div>
+                                    <div class="step-description">Use alternative verification tools</div>
+                                </div>
+                            </div>
+                            <div class="workflow-step">
+                                <div class="step-number">5</div>
+                                <div class="step-content">
+                                    <div class="step-title">Small Business Note</div>
+                                    <div class="step-description">Gmail/Yahoo addresses are normal for small businesses</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="quick-links">
+                        <h4>Email Finding Tools:</h4>
+                        <div class="link-grid">
+                            <a href="https://www.apollo.io" target="_blank" class="quick-link">→ Apollo.io</a>
+                            <a href="https://www.dropcontact.com" target="_blank" class="quick-link">→ DropContact</a>
+                            <a href="https://clearbit.com" target="_blank" class="quick-link">→ Clearbit</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phase 8 -->
+                <div id="phase8" class="phase-content">
+                    <div class="phase-header">
+                        <h2>Phase 8: Escalation Workflow</h2>
+                        <p class="description">Clear hierarchy for escalating to higher authority when needed.</p>
+                    </div>
+
+                    <div class="section">
+                        <h3>⬆️ Three-Level Escalation Path</h3>
+                        <div class="escalation-levels">
+                            <div class="level-card level-1">
+                                <div class="level-label">Level 1 — Site Level</div>
+                                <div class="level-titles">
+                                    Property Manager / Facility Manager / Superintendent
+                                </div>
+                            </div>
+                            <div class="level-card level-2">
+                                <div class="level-label">Level 2 — Regional</div>
+                                <div class="level-titles">
+                                    Regional Manager / Area Manager / Regional Operations
+                                </div>
+                            </div>
+                            <div class="level-card level-3">
+                                <div class="level-label">Level 3 — Executive</div>
+                                <div class="level-titles">
+                                    Director of Operations / VP Operations / COO
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phase 9 -->
+                <div id="phase9" class="phase-content">
+                    <div class="phase-header">
+                        <h2>Phase 9: Daily Sales Team Workflow</h2>
+                        <p class="description">Structured daily schedule with time allocations for each prospecting activity.</p>
+                    </div>
+
+                    <div class="timer-section">
+                        <h3>⏱️ Daily Timer</h3>
+                        <div class="timer-display" id="timerDisplay">00:00:00</div>
+                        <div class="timer-controls">
+                            <button class="btn btn-primary" onclick="startTimer()">Start Timer</button>
+                            <button class="btn btn-secondary" onclick="pauseTimer()">Pause</button>
+                            <button class="btn btn-secondary" onclick="resetTimer()">Reset</button>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <h3>📅 Time Allocation Breakdown</h3>
+                        <div class="workflow-steps">
+                            <div class="workflow-step">
+                                <div class="step-number">1</div>
+                                <div class="step-content">
+                                    <div class="step-title">Keyword Searching</div>
+                                    <div class="step-description">1 hour — Search platforms for new developments</div>
+                                </div>
+                            </div>
+                            <div class="workflow-step">
+                                <div class="step-number">2</div>
+                                <div class="step-content">
+                                    <div class="step-title">Extract Project Data</div>
+                                    <div class="step-description">30 minutes — Document all 6 required data points</div>
+                                </div>
+                            </div>
+                            <div class="workflow-step">
+                                <div class="step-number">3</div>
+                                <div class="step-content">
+                                    <div class="step-title">Evaluate Post Author</div>
+                                    <div class="step-description">10 minutes — Quick check for direct contact opportunities</div>
+                                </div>
+                            </div>
+                            <div class="workflow-step">
+                                <div class="step-number">4</div>
+                                <div class="step-content">
+                                    <div class="step-title">Identify Controlling Company</div>
+                                    <div class="step-description">45 minutes — Research management companies and developers</div>
+                                </div>
+                            </div>
+                            <div class="workflow-step">
+                                <div class="step-number">5</div>
+                                <div class="step-content">
+                                    <div class="step-title">Find Decision-Makers</div>
+                                    <div class="step-description">1 hour — Locate the right contacts using targeting matrix</div>
+                                </div>
+                            </div>
+                            <div class="workflow-step">
+                                <div class="step-number">6</div>
+                                <div class="step-content">
+                                    <div class="step-title">Verify Emails</div>
+                                    <div class="step-description">30 minutes — Use Apollo, DropContact, and other tools</div>
+                                </div>
+                            </div>
+                            <div class="workflow-step">
+                                <div class="step-number">7</div>
+                                <div class="step-content">
+                                    <div class="step-title">Document Everything</div>
+                                    <div class="step-description">20 minutes — Update CRM and tracking systems</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <div class="stat-card">
+                            <div class="label">Total Daily Workflow Time</div>
+                            <div class="value">4h 35min</div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        let timerInterval;
+        let seconds = 0;
+        let isRunning = false;
+        const totalSeconds = 4 * 3600 + 35 * 60; // 4 hours 35 minutes
+
+        function showPhase(phaseNumber) {
+            // Hide all phases
+            document.querySelectorAll('.phase-content').forEach(phase => {
+                phase.classList.remove('active');
+            });
+            
+            // Remove active class from all buttons
+            document.querySelectorAll('.phase-nav button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected phase
+            document.getElementById('phase' + phaseNumber).classList.add('active');
+            
+            // Add active class to clicked button
+            event.target.closest('button').classList.add('active');
+            
+            // Update current phase display
+            document.getElementById('currentPhaseDisplay').textContent = phaseNumber;
+        }
+
+        function formatTime(totalSeconds) {
+            const hours = Math.floor(totalSeconds / 3600);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            const secs = totalSeconds % 60;
+            return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        function updateTimer() {
+            document.getElementById('timerDisplay').textContent = formatTime(seconds);
+            const progress = (seconds / totalSeconds) * 100;
+            document.getElementById('progressFill').style.width = Math.min(progress, 100) + '%';
+        }
+
+        function startTimer() {
+            if (!isRunning) {
+                isRunning = true;
+                timerInterval = setInterval(() => {
+                    seconds++;
+                    updateTimer();
+                    
+                    if (seconds >= totalSeconds) {
+                        pauseTimer();
+                        alert('Daily workflow complete! Great job! 🎉');
+                    }
+                }, 1000);
+            }
+        }
+
+        function pauseTimer() {
+            isRunning = false;
+            clearInterval(timerInterval);
+        }
+
+        function resetTimer() {
+            pauseTimer();
+            seconds = 0;
+            updateTimer();
+        }
+
+        // Initialize
+        updateTimer();
+    </script>
+</body>
+</html>
